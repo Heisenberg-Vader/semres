@@ -1,6 +1,35 @@
+# --- Competition data & anything derived from it (must never be published) ---
 data/
 outputs/
+*.jsonl
+*.jsonl.gz
+sample_candidates.json
+submission*.csv
+*.csv
+# cached scores / corpora / indices built from the candidate data
+*.pkl
+*.pickle
+*.npy
+*.npz
+*.bin
+
+# --- Secrets ---
+.env
+*.env
+
+# --- Strategy doc (kept local, not published) ---
+CLAUDE.md
+
+# --- Python hygiene ---
 __pycache__/
 *.pyc
 .venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
 
+# --- Editor / OS junk ---
+.vscode/
+.idea/
+.DS_Store
+*.swp
