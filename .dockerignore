@@ -1,0 +1,9 @@
+.git/
+.venv/
+data/
+outputs/
+__pycache__/
+*.pyc
+recon.py
+inspect_companies.py
+run_phase1.py

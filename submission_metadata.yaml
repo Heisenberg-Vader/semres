@@ -1,0 +1,42 @@
+# Submission metadata for the Redrob candidate-ranking challenge.
+# Reconcile field names with the organizer template if one is provided.
+
+approach: >
+  Rank on career-history DESCRIPTION substance only. Title, company, and the
+  skills array are decoupled from real work by design (verified on the full
+  100k), so they are never fed into the score. A BM25 base scorer reads each
+  candidate's concatenated narrative against a JD-derived OUTCOME vocabulary
+  (ranking, retrieval, recommendation, NDCG/MRR...) rather than framework
+  names, which separates real builders from keyword stuffers. Description-
+  derived disqualifiers then down-weight (graded, never zeroed) the JD's
+  stated "do not want" profiles, and soft fit/behavioral modifiers break ties.
+
+method:
+  base_scorer: BM25Okapi over narrative (headline + summary + role descriptions)
+  disqualifiers:
+    encoding: multiplicative, graded, disjoint bands ordered by JD wording
+    bands:
+      services_only: 0.35      # JD states flatly
+      research_only: 0.35      # JD states flatly
+      langchain_recent: 0.50   # JD hedges
+      cv_speech_no_nlp: 0.50   # JD hedges
+      job_hopping: 0.70        # mildest, inferred from tenure
+  soft_modifiers:
+    fit: [0.90, 1.10]          # 5-9 yr sweet spot, notice <=30d, relocate
+    behavioral: [0.50, 1.05]   # responsiveness, recency, open-to-work, saves
+  combination: tiered lexicographic (tier > base substance > soft > candidate_id)
+
+output:
+  file: submission.csv
+  header: candidate_id,rank,score,reasoning
+  ranked: top 100, best-fit first
+  tie_break: candidate_id ascending (last resort only)
+
+runtime:
+  language: Python 3.12
+  dependencies: [rank-bm25]
+  compute: CPU-only, no network at rank time
+  measured_full_pool: ~37s wall-clock, ~2.7 GB peak RSS (limits: 5 min, 16 GB)
+  reproducible: docker build -t redrob-ranker . && docker run ... (see Dockerfile)
+
+determinism: same input -> byte-identical output (no randomness in ranking)
