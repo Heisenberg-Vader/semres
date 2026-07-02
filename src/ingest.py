@@ -52,6 +52,7 @@ class Behavioral:
     interview_completion_rate: float
     notice_period_days: int
     github_activity_score: float
+    willing_to_relocate: bool
 
 
 @dataclass
@@ -61,6 +62,8 @@ class Candidate:
     candidate_id: str
     current_title: str
     years_of_experience: float
+    location: str = ""
+    country: str = ""
     roles: list[Role] = field(default_factory=list)
     behavioral: Behavioral | None = None
 
@@ -131,6 +134,7 @@ def _extract_behavioral(raw_signals: Any) -> Behavioral | None:
         interview_completion_rate=_as_float(raw_signals.get("interview_completion_rate")),
         notice_period_days=_as_int(raw_signals.get("notice_period_days")),
         github_activity_score=_as_float(raw_signals.get("github_activity_score"), default=-1.0),
+        willing_to_relocate=_as_bool(raw_signals.get("willing_to_relocate")),
     )
 
 
@@ -163,6 +167,8 @@ def parse_candidate(raw: dict[str, Any]) -> Candidate:
         candidate_id=_as_str(raw.get("candidate_id")),
         current_title=_as_str(profile.get("current_title")),
         years_of_experience=_as_float(profile.get("years_of_experience")),
+        location=_as_str(profile.get("location")),
+        country=_as_str(profile.get("country")),
         roles=roles,
         behavioral=_extract_behavioral(raw.get("redrob_signals")),
         narrative=_build_narrative(profile, roles),

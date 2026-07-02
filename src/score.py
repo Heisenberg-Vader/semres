@@ -28,31 +28,13 @@ from typing import Iterable, Sequence
 
 from rank_bm25 import BM25Okapi
 
+from config import JD_QUERY_TERMS
 from ingest import Candidate
 
-# --------------------------------------------------------------------------- #
-# Query vocabulary (JD-derived, outcome-oriented)
-# --------------------------------------------------------------------------- #
-# Grouped only for readability; flattened into one query for BM25. Multi-word
+# The JD-derived outcome vocabulary lives in config.py (JD_QUERY_TERMS), so the
+# scorer imports rather than hardcodes "what good looks like". Multi-word
 # phrases are split into tokens at query-build time so they match the same
 # tokenization applied to candidate narratives.
-JD_QUERY_TERMS: tuple[str, ...] = (
-    # Core IR / ranking outcomes
-    "recommendation system", "ranking", "learning to rank", "retrieval",
-    "search relevance", "candidate matching", "information retrieval",
-    "semantic search", "vector search", "hybrid search", "embeddings",
-    "nearest neighbor", "relevance tuning", "query understanding",
-    # Production ML signals
-    "production", "deployed", "deployment", "latency", "throughput",
-    "scale", "pipeline", "feature engineering", "model serving",
-    "online inference", "experimentation",
-    # Evaluation awareness
-    "a/b testing", "offline evaluation", "ndcg", "mrr", "precision recall",
-    "click through rate", "engagement metrics",
-    # Domain
-    "nlp", "natural language processing", "machine learning",
-    "deep learning", "recommender", "personalization", "search engine",
-)
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
 
